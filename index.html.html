@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Hipstarr Music Research — Global Asset Retention & IDI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+:root{
+  --bg:#080808;--s1:#111;--s2:#181818;--b:#222;
+  --w:#F5F0E8;--mu:#555;
+  --gold:#D4AF37;--gold2:#B8941E;
+  --afro:#FF6B35;--latin:#4ECDC4;
+  --green:#39FF14;--amber:#FFD700;--red:#FF3B3B;--teal:#14B8A6;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--w);font-family:'Syne',sans-serif;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+  opacity:.35}
+.mono{font-family:'Space Mono',monospace}
+
+/* PRELIMINARY BANNER */
+.prelim{background:linear-gradient(90deg,#140e00,#1f1500,#140e00);border-bottom:1px solid #2a1f00;
+  padding:8px 32px;display:flex;align-items:center;gap:10px}
+.prelim-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.prelim-txt{font-family:'Space Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:3px;text-transform:uppercase}
+
+/* HEADER */
+header{padding:32px 40px 28px;border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.hdr-left{display:flex;align-items:center;gap:18px}
+.logo-wrap{position:relative}
+.logo-img{width:52px;height:52px;border-radius:4px;object-fit:contain;
+  filter:contrast(1.1) brightness(.92);border:1px solid #2a2a2a}
+.brand-col{}
+.brand-tag{font-family:'Space Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:4px;text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(20px,3vw,38px);font-weight:800;line-height:1.1}
+h1 em{font-style:normal;color:var(--gold)}
+.hdr-right{text-align:right}
+.hdr-meta{font-family:'Space Mono',monospace;font-size:9px;color:#3a3a3a;letter-spacing:2px;line-height:2.2}
+.export-btn{margin-top:10px;padding:7px 16px;background:none;border:1px solid #2a2a2a;color:#444;
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;transition:.2s}
+.export-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* GRADIENT RULE */
+.grad-rule{height:2px;background:linear-gradient(90deg,var(--afro),var(--gold),var(--latin));flex-shrink:0}
+
+/* SCORECARDS */
+.scorecards{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--b)}
+.sc{background:var(--bg);padding:24px 28px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc.afro::before{background:var(--afro)}
+.sc.latin::before{background:var(--latin)}
+.sc.gold::before{background:var(--gold)}
+.sc.neu::before{background:#2a2a2a}
+.sc-lbl{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;text-transform:uppercase;color:#3a3a3a;margin-bottom:10px}
+.sc-val{font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1;margin-bottom:4px}
+.sc.afro .sc-val{color:var(--afro)}
+.sc.latin .sc-val{color:var(--latin)}
+.sc.gold .sc-val{color:var(--gold)}
+.sc-sub{font-family:'Space Mono',monospace;font-size:9px;color:#2d2d2d}
+
+/* UPDATED BADGE */
+.update-badge{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2);
+  padding:3px 10px;border-radius:2px;font-family:'Space Mono',monospace;font-size:9px;color:var(--gold-dim,#8a6f1e);letter-spacing:1px;margin-top:6px}
+.update-badge::before{content:'✓';color:var(--gold)}
+
+/* TABS */
+.tab-nav{display:flex;padding:0 40px;border-bottom:1px solid var(--b);background:var(--bg);overflow-x:auto}
+.tab-nav::-webkit-scrollbar{height:3px}
+.tab-nav::-webkit-scrollbar-thumb{background:var(--b)}
+.tab-btn{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  padding:14px 18px;background:none;border:none;color:#3a3a3a;cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:.2s}
+.tab-btn:hover:not(.active){color:#666}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* PANELS */
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--b)}
+.panel{background:var(--bg);padding:32px}
+.panel.full{grid-column:1/-1}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.pt{font-size:16px;font-weight:700;margin-bottom:4px}
+.ps{font-family:'Space Mono',monospace;font-size:8px;color:#3a3a3a;letter-spacing:2px;text-transform:uppercase}
+.leg{display:flex;gap:14px}
+.li{display:flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-size:9px;color:#444}
+.ld{width:7px;height:7px;border-radius:50%}
+canvas{max-height:340px}
+
+/* TABLE */
+.tbl-panel{background:var(--bg);padding:32px}
+table{width:100%;border-collapse:collapse}
+th{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#3a3a3a;text-align:left;padding:0 10px 12px 0;border-bottom:1px solid var(--b)}
+tr{border-bottom:1px solid #0e0e0e;transition:background .15s}
+tr:hover{background:#0d0d0d}
+td{padding:11px 10px 11px 0;font-size:12px;vertical-align:middle}
+.tn{font-weight:700;font-size:13px}
+.ta{font-family:'Space Mono',monospace;font-size:9px;color:#3a3a3a;margin-top:2px}
+.gb{display:inline-block;padding:2px 8px;border-radius:2px;font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1px;text-transform:uppercase}
+.gb.afro{background:rgba(255,107,53,.1);color:var(--afro)}
+.gb.latin{background:rgba(78,205,196,.1);color:var(--latin)}
+.rb{display:flex;align-items:center;gap:8px}
+.rbar{height:5px;border-radius:3px;background:#181818;width:80px;flex-shrink:0}
+.rfill{height:100%;border-radius:3px}
+.rpct{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;min-width:38px;text-align:right}
+.ct{font-family:'Space Mono',monospace;font-size:9px;color:#444}
+.cg{color:var(--gold);font-weight:700}
+
+/* DUAL RETENTION */
+.dr-cell{display:flex;flex-direction:column;gap:3px}
+.dr-row{display:flex;align-items:center;gap:5px}
+.dr-lbl{font-family:'Space Mono',monospace;font-size:7px;color:#3a3a3a;width:12px;text-align:center}
+.dr-bar{height:4px;border-radius:2px;background:#181818;width:60px}
+.dr-fill{height:100%;border-radius:2px}
+
+/* CITY SECTION */
+.city-section{background:var(--bg);padding:32px}
+.city-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.city-card{background:var(--s1);border:1px solid var(--b);padding:22px}
+.city-card-genre{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px}
+.city-card-title{font-size:18px;font-weight:800;margin-bottom:16px}
+.cbars{display:flex;flex-direction:column;gap:8px}
+.crow{display:flex;align-items:center;gap:8px}
+.cnm{font-family:'Space Mono',monospace;font-size:9px;color:#666;width:120px;flex-shrink:0}
+.ctrack{flex:1;height:4px;background:#1e1e1e;border-radius:2px}
+.cfill{height:100%;border-radius:2px}
+.cpct{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;width:38px;text-align:right}
+.outlier{margin-top:20px;padding:18px;border:1px solid #1a1a1a;background:var(--s1)}
+.outlier-lbl{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.outlier-body{font-size:12px;color:#555;line-height:1.8;font-family:'Space Mono',monospace}
+
+/* IDI SECTION */
+.idi-section{background:var(--bg);padding:32px}
+.idi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.idi-card{background:var(--s1);border:1px solid var(--b);padding:20px;position:relative}
+.idi-tier{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;color:#3a3a3a;margin-bottom:8px}
+.idi-track{font-size:14px;font-weight:700;margin-bottom:4px}
+.idi-score{font-size:36px;font-weight:800;line-height:1;margin-bottom:6px}
+.idi-bar-wrap{height:4px;background:#1a1a1a;border-radius:2px;margin-top:8px}
+.idi-bar-fill{height:100%;border-radius:2px}
+
+/* FINDINGS */
+.findings-section{background:var(--bg);padding:32px}
+.findings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.fcard{border:1px solid var(--b);padding:22px;position:relative}
+.fn{font-family:'Space Mono',monospace;font-size:40px;font-weight:700;line-height:1;opacity:.06;position:absolute;top:14px;right:14px}
+.ft{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--gold)}
+.fb{font-size:11px;color:#444;line-height:1.8;font-family:'Space Mono',monospace}
+
+/* FOOTER */
+footer{padding:24px 40px;border-top:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.fb-brand{font-family:'Space Mono',monospace;font-size:9px;color:#222}
+.fb-brand span{color:var(--gold)}
+.fb-social{display:flex;gap:16px}
+.fb-link{font-family:'Space Mono',monospace;font-size:9px;color:#1e1e1e;text-decoration:none;transition:.2s}
+.fb-link:hover{color:var(--gold)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .scorecards{grid-template-columns:repeat(2,1fr)}
+  .main-grid{grid-template-columns:1fr}
+  .city-grid{grid-template-columns:1fr}
+  .idi-grid{grid-template-columns:1fr}
+  .findings-grid{grid-template-columns:1fr}
+  header{flex-direction:column}
+  .hdr-right{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<div class="prelim"><div class="prelim-dot"></div><div class="prelim-txt">Preliminary Findings — Data-Lifecycle Mismatch Framework Applied — Not for Distribution Without Attribution</div></div>
+<div class="grad-rule"></div>
+
+<header>
+  <div class="hdr-left">
+    <div class="logo-wrap"><img class="logo-img" id="logoImg" alt="Hipstarr"></div>
+    <div class="brand-col">
+      <div class="brand-tag">Hipstarr Music Research</div>
+      <h1>Global Asset Retention &<br><em>Identity Density Index</em></h1>
+      <div class="update-badge">Updated — Data-Lifecycle Mismatch Corrections Applied</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-meta">
+      <div>AFROBEATS vs LATIN POP · 26 TRACKS</div>
+      <div>2019–2024 · PRIMARY MARKET RETENTION</div>
+      <div>BY EKENE AHUCHE · LAGOS · 2026</div>
+    </div>
+    <button class="export-btn" onclick="doExport()">⬇ Export Overview</button>
+  </div>
+</header>
+
+<div class="scorecards">
+  <div class="sc afro">
+    <div class="sc-lbl">Afrobeats Avg Retention</div>
+    <div class="sc-val">32.7%</div>
+    <div class="sc-sub">11 calculable tracks · primary market</div>
+  </div>
+  <div class="sc latin">
+    <div class="sc-lbl">Latin Pop Avg Retention</div>
+    <div class="sc-val">33.1%</div>
+    <div class="sc-sub">13 tracks · primary market</div>
+  </div>
+  <div class="sc gold">
+    <div class="sc-lbl">Lagos City Dominance</div>
+    <div class="sc-val">100%</div>
+    <div class="sc-sub">#1 city on every afrobeats track</div>
+  </div>
+  <div class="sc neu">
+    <div class="sc-lbl">Gap After Correction</div>
+    <div class="sc-val">0.4%</div>
+    <div class="sc-sub">Statistical parity — corrected methodology</div>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="sw('overview',this)">Overview</button>
+  <button class="tab-btn" onclick="sw('bubble',this)">Bubble Chart</button>
+  <button class="tab-btn" onclick="sw('cities',this)">City Density</button>
+  <button class="tab-btn" onclick="sw('idi',this)">IDI Scores</button>
+  <button class="tab-btn" onclick="sw('table',this)">Full Dataset</button>
+  <button class="tab-btn" onclick="sw('findings',this)">Key Findings</button>
+</div>
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="tab-content active">
+  <div class="main-grid">
+    <div class="panel">
+      <div class="ph"><div><div class="pt">6M Retention — Afrobeats</div><div class="ps">primary market · ranked</div></div><div class="leg"><div class="li"><div class="ld" style="background:var(--afro)"></div>Afrobeats</div></div></div>
+      <canvas id="afroChart"></canvas>
+    </div>
+    <div class="panel">
+      <div class="ph"><div><div class="pt">6M Retention — Latin Pop</div><div class="ps">primary market · ranked</div></div><div class="leg"><div class="li"><div class="ld" style="background:var(--latin)"></div>Latin Pop</div></div></div>
+      <canvas id="latinChart"></canvas>
+    </div>
+    <div class="panel full">
+      <div class="ph">
+        <div><div class="pt">Editorial Support vs Retention</div><div class="ps">does institutional playlisting predict longevity?</div></div>
+        <div class="leg"><div class="li"><div class="ld" style="background:var(--afro)"></div>Afrobeats</div><div class="li"><div class="ld" style="background:var(--latin)"></div>Latin Pop</div></div>
+      </div>
+      <canvas id="editChart" style="max-height:260px"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- BUBBLE -->
+<div id="tab-bubble" class="tab-content">
+  <div class="panel full" style="background:var(--bg);padding:32px">
+    <div class="ph">
+      <div><div class="pt">Identity Density vs Retention</div><div class="ps">X: top city density % · Y: primary market retention % · size: primary peak streams</div></div>
+      <div class="leg"><div class="li"><div class="ld" style="background:var(--afro)"></div>Afrobeats</div><div class="li"><div class="ld" style="background:var(--latin)"></div>Latin Pop</div></div>
+    </div>
+    <canvas id="bubbleChart" style="max-height:480px"></canvas>
+    <div style="margin-top:16px;font-family:'Space Mono',monospace;font-size:9px;color:#2a2a2a;line-height:1.9;border-top:1px solid #111;padding-top:16px">
+      KEY INSIGHT: Afrobeats clusters top-right (high city density, moderate-high retention). Latin pop clusters bottom-left (low density, moderate retention). Two genres. Two commercial architectures. Statistical parity in retention — structural divergence in audience geography.
+    </div>
+  </div>
+</div>
+
+<!-- CITIES -->
+<div id="tab-cities" class="tab-content">
+  <div class="city-section">
+    <div class="ph"><div><div class="pt">City Concentration — Imperial Hub vs Federation Model</div><div class="ps">average audience geography · consistent across all tracks</div></div></div>
+    <div class="city-grid">
+      <div class="city-card">
+        <div class="city-card-genre" style="color:var(--afro)">● Afrobeats — Imperial Hub Model</div>
+        <div class="city-card-title">Lagos on Every Track</div>
+        <div class="cbars">
+          <div class="crow"><div class="cnm">Lagos, Nigeria</div><div class="ctrack"><div class="cfill" style="width:82%;background:var(--afro)"></div></div><div class="cpct" style="color:var(--afro)">~41%</div></div>
+          <div class="crow"><div class="cnm">Abuja, Nigeria</div><div class="ctrack"><div class="cfill" style="width:22%;background:var(--afro);opacity:.6"></div></div><div class="cpct" style="color:#555">~8.5%</div></div>
+          <div class="crow"><div class="cnm">London, UK</div><div class="ctrack"><div class="cfill" style="width:11%;background:var(--afro);opacity:.4"></div></div><div class="cpct" style="color:#555">~4.5%</div></div>
+          <div class="crow"><div class="cnm">Port Harcourt, NG</div><div class="ctrack"><div class="cfill" style="width:9%;background:var(--afro);opacity:.3"></div></div><div class="cpct" style="color:#555">~3.9%</div></div>
+          <div class="crow"><div class="cnm">Accra, Ghana</div><div class="ctrack"><div class="cfill" style="width:8%;background:var(--afro);opacity:.2"></div></div><div class="cpct" style="color:#555">~3.6%</div></div>
+        </div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--b);font-family:'Space Mono',monospace;font-size:9px;color:#3a3a3a;line-height:1.8">Nigerian cities = 47–65% per track.<br>Single community. Multiple locations.</div>
+      </div>
+      <div class="city-card">
+        <div class="city-card-genre" style="color:var(--latin)">● Latin Pop — Federation Model</div>
+        <div class="city-card-title">Distributed Hemisphere</div>
+        <div class="cbars">
+          <div class="crow"><div class="cnm">Mexico City, MX</div><div class="ctrack"><div class="cfill" style="width:16%;background:var(--latin)"></div></div><div class="cpct" style="color:var(--latin)">~6.8%</div></div>
+          <div class="crow"><div class="cnm">Santiago, Chile</div><div class="ctrack"><div class="cfill" style="width:14%;background:var(--latin);opacity:.8"></div></div><div class="cpct" style="color:#555">~6.3%</div></div>
+          <div class="crow"><div class="cnm">Buenos Aires, AR</div><div class="ctrack"><div class="cfill" style="width:13%;background:var(--latin);opacity:.6"></div></div><div class="cpct" style="color:#555">~5.7%</div></div>
+          <div class="crow"><div class="cnm">Lima, Peru</div><div class="ctrack"><div class="cfill" style="width:10%;background:var(--latin);opacity:.4"></div></div><div class="cpct" style="color:#555">~4.4%</div></div>
+          <div class="crow"><div class="cnm">Bogotá, Colombia</div><div class="ctrack"><div class="cfill" style="width:9%;background:var(--latin);opacity:.3"></div></div><div class="cpct" style="color:#555">~4.1%</div></div>
+        </div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--b);font-family:'Space Mono',monospace;font-size:9px;color:#3a3a3a;line-height:1.8">Top 5 cities ≈ 27% combined.<br>No hub over 9%. One language. 20 economies.</div>
+      </div>
+    </div>
+    <div class="outlier">
+      <div class="outlier-lbl">The Only Ceiling Breach — Calm Down Remix (Rema ft. Selena Gomez)</div>
+      <div class="outlier-body">Lagos fell from 40–52% range to 15.70%. NYC and LA entered top 5 for the first time. Spanish audience at 17%. This required three simultaneous conditions: Selena Gomez co-sign + 102 editorial playlists + Billboard Pop Airplay #1. <span style="color:var(--gold)">Remove any one — the ceiling holds.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- IDI -->
+<div id="tab-idi" class="tab-content">
+  <div class="idi-section">
+    <div class="ph"><div><div class="pt">Identity Density Index — Catalogue Quality Scores</div><div class="ps">composite: retention (50%) + editorial reach (25%) + dispersion (25%)</div></div></div>
+    <div style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap">
+      <div style="padding:10px 16px;border:1px solid var(--b);font-family:'Space Mono',monospace;font-size:9px;color:#555">Afrobeats IDI avg: <strong style="color:var(--afro)">41.0</strong></div>
+      <div style="padding:10px 16px;border:1px solid var(--b);font-family:'Space Mono',monospace;font-size:9px;color:#555">Latin Pop IDI avg: <strong style="color:var(--latin)">56.8</strong></div>
+      <div style="padding:10px 16px;border:1px solid var(--b);font-family:'Space Mono',monospace;font-size:9px;color:#555">Only Afrobeats Tier 1: <strong style="color:var(--gold)">Calm Down Remix</strong></div>
+      <div style="padding:10px 16px;border:1px solid var(--b);font-family:'Space Mono',monospace;font-size:9px;color:#555">Highest IDI overall: <strong style="color:var(--latin)">Tití Me Preguntó (73.0)</strong></div>
+    </div>
+    <canvas id="idiChart" style="max-height:600px;min-height:500px"></canvas>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div id="tab-table" class="tab-content">
+  <div class="tbl-panel">
+    <div class="ph"><div><div class="pt">Complete Dataset — 26 Tracks</div><div class="ps">corrected primary market retention · dual retention shown · sorted by primary retention %</div></div></div>
+    <table>
+      <thead><tr>
+        <th style="width:190px">Track</th><th>Genre</th><th>Primary Peak</th><th>Market</th>
+        <th style="width:160px">Primary Ret.</th><th style="width:100px">Global Ret.</th>
+        <th>Top City</th><th>Editorial</th><th>IDI</th>
+      </tr></thead>
+      <tbody id="tBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FINDINGS -->
+<div id="tab-findings" class="tab-content">
+  <div class="findings-section">
+    <div class="ph"><div><div class="pt">Key Findings — Corrected & Updated</div><div class="ps">data-lifecycle mismatch framework applied · primary market methodology</div></div></div>
+    <div class="findings-grid">
+      <div class="fcard"><div class="fn">01</div><div class="ft">Statistical Parity — Not Afrobeats Dominance</div><div class="fb">After applying the Data-Lifecycle Mismatch correction, the gap narrows from 1.8% to just 0.4%. Afrobeats 32.7% vs Latin Pop 33.1%. The headline finding was wrong — it's a statistical tie. The real story is structural, not numerical.</div></div>
+      <div class="fcard"><div class="fn">02</div><div class="ft">The Lagos Lock Is Universal</div><div class="fb">Lagos is #1 streaming city on 100% of Afrobeats tracks. Nigerian cities average 47–65% of total audience — even on tracks peaking in GB, US, and FR. The streams travel globally but follow one community.</div></div>
+      <div class="fcard"><div class="fn">03</div><div class="ft">Co-sign Quality > Co-sign Scale</div><div class="fb">Bieber (6.9M peak) → 0.0% retention. Ed Sheeran → 39.94%. Selena Gomez → 48.17% primary / 59.5% global. The foundation beneath the co-sign matters more than the artist's size. Bieber's audience left with zero conversion.</div></div>
+      <div class="fcard"><div class="fn">04</div><div class="ft">The IDI Gap Is The Real Story</div><div class="fb">Latin Pop IDI avg: 56.8 vs Afrobeats: 41.0. When editorial reach and audience dispersion are factored in, Latin Pop's catalogue quality advantage is significant. Retention parity masks structural imbalance in institutional support.</div></div>
+      <div class="fcard"><div class="fn">05</div><div class="ft">Neverita = Super-Unicorn</div><div class="fb">71.74% primary market retention — the highest in the entire 26-track sample. Bad Bunny's catalogue depth is exceptional. 3 of his tracks exceed 45% retention, confirming artist-level rather than genre-level unicorn status.</div></div>
+      <div class="fcard"><div class="fn">06</div><div class="ft">The Organic Premium</div><div class="fb">Soso: 58.8% retention, 8 editorial playlists. No Western co-sign. No viral sample. Pure audience loyalty outperforms institutional support. The tracks that built slowly peaked later and retained longer across both genres.</div></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>
+    <div class="fb-brand"><span>Hipstarr</span> Music Research — Global Asset Retention & IDI · Preliminary Findings</div>
+    <div style="font-family:'Space Mono',monospace;font-size:8px;color:#1a1a1a;margin-top:5px">Ekene Ahuche · Lagos 2026 · Kworb + Chartmetric + Spotify Charts · Data-Lifecycle Mismatch Framework</div>
+  </div>
+  <div class="fb-social">
+    <a href="https://x.com/ekenemike_" target="_blank" class="fb-link">X @ekenemike_</a>
+    <a href="https://tiktok.com/@ekenemike_" target="_blank" class="fb-link">TikTok @ekenemike_</a>
+    <a href="https://ekenemike.substack.com" target="_blank" class="fb-link">Substack ekenemike</a>
+  </div>
+</footer>
+
+<script>
+// Inject logo
+document.getElementById('logoImg').src = 'data:image/png;base64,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';
+
+const AFRO='rgba(255,107,53,0.8)',LATIN='rgba(78,205,196,0.8)';
+const AFRO_S='rgba(255,107,53,0.9)',LATIN_S='rgba(78,205,196,0.9)';
+
+function rc(r){
+  if(r>=50)return'#39FF14';
+  if(r>=30)return'#FFD700';
+  if(r>=15)return'#FF9500';
+  return'#FF3B3B';
+}
+
+const tracks=[
+  {n:"Essence",a:"Wizkid ft Tems",g:"Afrobeats",pp:631623,pm:"GB",rp:39.0,rg:null,ec:35,er:5300000,tc:"Lagos",td:35.7,idi:49.46,cl:"Revival Cycle"},
+  {n:"Love Nwantiti",a:"CKay",g:"Afrobeats",pp:3248321,pm:"US",rp:32.71,rg:32.71,ec:42,er:7100000,tc:"Lagos",td:41.97,idi:46.32,cl:"Delayed Virality"},
+  {n:"Ku Lo Sa",a:"Oxlade",g:"Afrobeats",pp:820519,pm:"NL",rp:29.73,rg:0.0,ec:29,er:5593000,tc:"Lagos",td:48.97,idi:41.80,cl:"Stable Hub"},
+  {n:"Peru Original",a:"Fireboy DML",g:"Afrobeats",pp:465131,pm:"GB",rp:0.0,rg:null,ec:3,er:512915,tc:"Lagos",td:52.8,idi:13.20,cl:"Variant Substitution"},
+  {n:"Peru Remix",a:"Fireboy ft. Ed Sheeran",g:"Afrobeats",pp:1617688,pm:"GB",rp:39.94,rg:0.0,ec:24,er:6208572,tc:"Lagos",td:39.11,idi:49.93,cl:"Remix-Stabilized"},
+  {n:"Last Last",a:"Burna Boy",g:"Afrobeats",pp:1977415,pm:"GB",rp:36.58,rg:0.0,ec:36,er:3500000,tc:"Lagos",td:40.76,idi:44.77,cl:"High-Yield Stability"},
+  {n:"It's Plenty",a:"Burna Boy",g:"Afrobeats",pp:388571,pm:"NG",rp:27.92,rg:null,ec:10,er:395000,tc:"Lagos",td:43.86,idi:28.00,cl:"Commercial Corridor"},
+  {n:"Rush",a:"Ayra Starr",g:"Afrobeats",pp:1436570,pm:"FR",rp:29.60,rg:0.0,ec:35,er:4600000,tc:"Lagos",td:45.80,idi:41.48,cl:"Commercial Corridor"},
+  {n:"Calm Down Remix",a:"Rema ft. Selena Gomez",g:"Afrobeats",pp:4529400,pm:"US",rp:48.17,rg:59.50,ec:102,er:42300000,tc:"Lagos",td:15.70,idi:70.16,cl:"Longevity Crossover"},
+  {n:"Soundgasm",a:"Rema",g:"Afrobeats",pp:356573,pm:"NL",rp:44.12,rg:null,ec:14,er:1400000,tc:"Lagos",td:41.29,idi:43.51,cl:"Commercial Corridor"},
+  {n:"Soso",a:"Omah Lay",g:"Afrobeats",pp:364577,pm:"NG",rp:58.80,rg:null,ec:8,er:487500,tc:"Lagos",td:49.19,idi:43.23,cl:"Longevity Organic"},
+  {n:"Attention",a:"Omah Lay ft. Bieber",g:"Afrobeats",pp:1715850,pm:"US",rp:0.0,rg:0.0,ec:3,er:537800,tc:"Lagos",td:32.06,idi:18.64,cl:"Co-sign Collapse"},
+  {n:"Unavailable",a:"Davido ft. Musa Keys",g:"Afrobeats",pp:1217783,pm:"NG",rp:12.21,rg:null,ec:285,er:15700000,tc:"Lagos",td:31.16,idi:43.01,cl:"Viral Spike"},
+  {n:"Yonaguni",a:"Bad Bunny",g:"Latin Pop",pp:3662263,pm:"MX",rp:44.79,rg:37.14,ec:39,er:1900000,tc:"Santiago",td:7.02,idi:54.04,cl:"High-Yield Stability"},
+  {n:"El Apagón",a:"Bad Bunny",g:"Latin Pop",pp:4698022,pm:"MX",rp:0.0,rg:0.0,ec:14,er:1400000,tc:"Santiago",td:6.32,idi:30.19,cl:"Event Asset"},
+  {n:"Moscow Mule",a:"Bad Bunny",g:"Latin Pop",pp:12086226,pm:"MX",rp:28.71,rg:24.54,ec:47,er:9100000,tc:"Santiago",td:6.92,idi:54.41,cl:"Commercial Corridor"},
+  {n:"Tití Me Preguntó",a:"Bad Bunny",g:"Latin Pop",pp:9860060,pm:"MX",rp:53.23,rg:null,ec:85,er:28900000,tc:"Mexico City",td:6.26,idi:73.01,cl:"Longevity"},
+  {n:"Me Porto Bonito",a:"Bad Bunny ft. Chencho",g:"Latin Pop",pp:11875213,pm:"MX",rp:46.53,rg:55.6,ec:46,er:19100000,tc:"Mexico City",td:8.83,idi:66.80,cl:"Premier Fortress"},
+  {n:"Provenza",a:"Karol G",g:"Latin Pop",pp:7192779,pm:"MX",rp:52.32,rg:43.09,ec:70,er:23800000,tc:"Mexico City",td:7.04,idi:71.32,cl:"Unicorn"},
+  {n:"Bzrp Vol. 52",a:"Quevedo ft. Bizarrap",g:"Latin Pop",pp:13599275,pm:"MX",rp:26.11,rg:31.55,ec:77,er:36200000,tc:"Buenos Aires",td:15.70,idi:58.30,cl:"Commercial Corridor"},
+  {n:"Bzrp Vol. 53",a:"Shakira ft. Bizarrap",g:"Latin Pop",pp:19816644,pm:"MX",rp:10.88,rg:11.19,ec:49,er:17300000,tc:"Buenos Aires",td:14.81,idi:46.95,cl:"Viral Spike"},
+  {n:"TQG",a:"Karol G ft. Shakira",g:"Latin Pop",pp:15527501,pm:"MX",rp:18.53,rg:20.47,ec:64,er:23600000,tc:"Mexico City",td:6.54,idi:54.51,cl:"Commercial Corridor"},
+  {n:"Bichota",a:"Karol G",g:"Latin Pop",pp:7514926,pm:"MX",rp:22.96,rg:0.0,ec:44,er:2400000,tc:"Mexico City",td:6.52,idi:44.50,cl:"Commercial Corridor"},
+  {n:"Telepatía",a:"Kali Uchis",g:"Latin Pop",pp:7085168,pm:"US",rp:28.58,rg:22.89,ec:65,er:13700000,tc:"Los Angeles",td:12.13,idi:55.23,cl:"Anglophone-Hybrid"},
+  {n:"Todo De Ti",a:"Rauw Alejandro",g:"Latin Pop",pp:13060862,pm:"MX",rp:25.26,rg:22.80,ec:72,er:28200000,tc:"Mexico City",td:7.37,idi:58.62,cl:"Commercial Corridor"},
+  {n:"Neverita",a:"Bad Bunny",g:"Latin Pop",pp:6513077,pm:"MX",rp:71.74,rg:51.75,ec:22,er:3000000,tc:"Mexico City",td:6.84,idi:70.01,cl:"Super-Unicorn"},
+];
+
+const afro=tracks.filter(t=>t.g==='Afrobeats').sort((a,b)=>b.rp-a.rp);
+const latin=tracks.filter(t=>t.g==='Latin Pop').sort((a,b)=>b.rp-a.rp);
+const baseOpts={responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.y.toFixed(1)}% retention`}}},scales:{x:{grid:{color:'#111'},ticks:{color:'#3a3a3a',font:{family:'Space Mono',size:8}}},y:{grid:{color:'#111'},ticks:{color:'#3a3a3a',font:{family:'Space Mono',size:8},callback:v=>v+'%'},max:80}}};
+
+new Chart(document.getElementById('afroChart'),{type:'bar',data:{labels:afro.map(t=>t.n.length>12?t.n.slice(0,12)+'…':t.n),datasets:[{data:afro.map(t=>t.rp),backgroundColor:afro.map(t=>rc(t.rp)),borderRadius:2,borderSkipped:false}]},options:{...baseOpts}});
+new Chart(document.getElementById('latinChart'),{type:'bar',data:{labels:latin.map(t=>t.n.length>12?t.n.slice(0,12)+'…':t.n),datasets:[{data:latin.map(t=>t.rp),backgroundColor:latin.map(t=>rc(t.rp)),borderRadius:2,borderSkipped:false}]},options:{...baseOpts}});
+
+new Chart(document.getElementById('editChart'),{type:'scatter',data:{datasets:[
+  {label:'Afrobeats',data:afro.map(t=>({x:Math.log10(t.er+1),y:t.rp,name:t.n})),backgroundColor:AFRO,pointRadius:7,pointHoverRadius:10},
+  {label:'Latin Pop',data:latin.map(t=>({x:Math.log10(t.er+1),y:t.rp,name:t.n})),backgroundColor:LATIN,pointRadius:7,pointHoverRadius:10}
+]},options:{responsive:true,plugins:{legend:{labels:{color:'#555',font:{family:'Space Mono',size:9}}},tooltip:{callbacks:{label:c=>`${c.raw.name}: ${c.parsed.y.toFixed(1)}%`}}},scales:{x:{grid:{color:'#111'},ticks:{color:'#3a3a3a',font:{family:'Space Mono',size:8}},title:{display:true,text:'Editorial Reach (log scale)',color:'#333',font:{family:'Space Mono',size:8}}},y:{grid:{color:'#111'},ticks:{color:'#3a3a3a',font:{family:'Space Mono',size:8},callback:v=>v+'%'},title:{display:true,text:'Primary Market Retention %',color:'#333',font:{family:'Space Mono',size:8}}}}}});
+
+new Chart(document.getElementById('bubbleChart'),{type:'bubble',data:{datasets:[
+  {label:'Afrobeats',data:afro.map(t=>({x:t.td,y:t.rp,r:Math.sqrt(t.pp/400000),name:t.n})),backgroundColor:AFRO,borderColor:AFRO_S,borderWidth:1},
+  {label:'Latin Pop',data:latin.map(t=>({x:t.td,y:t.rp,r:Math.sqrt(t.pp/400000),name:t.n})),backgroundColor:LATIN,borderColor:LATIN_S,borderWidth:1}
+]},options:{responsive:true,plugins:{legend:{labels:{color:'#555',font:{family:'Space Mono',size:9}}},tooltip:{callbacks:{label:c=>`${c.raw.name}: density ${c.parsed.x.toFixed(1)}%, ret ${c.parsed.y.toFixed(1)}%`}}},scales:{x:{grid:{color:'#111'},ticks:{color:'#3a3a3a',font:{family:'Space Mono',size:8},callback:v=>v+'%'},title:{display:true,text:'Top City Density %',color:'#333',font:{family:'Space Mono',size:9}}},y:{grid:{color:'#111'},ticks:{color:'#3a3a3a',font:{family:'Space Mono',size:8},callback:v=>v+'%'},title:{display:true,text:'Primary Market Retention %',color:'#333',font:{family:'Space Mono',size:9}}}}}});
+
+// IDI Chart
+const sortedIDI=[...tracks].sort((a,b)=>b.idi-a.idi);
+new Chart(document.getElementById('idiChart'),{type:'bar',data:{
+  labels:sortedIDI.map(t=>t.n.length>18?t.n.slice(0,18)+'…':t.n),
+  datasets:[{data:sortedIDI.map(t=>t.idi),backgroundColor:sortedIDI.map(t=>t.g==='Afrobeats'?'rgba(255,107,53,0.75)':'rgba(78,205,196,0.75)'),borderRadius:3,borderSkipped:false}]
+},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`IDI: ${c.parsed.x.toFixed(1)} (${sortedIDI[c.dataIndex].cl})`}}},scales:{x:{grid:{color:'#111'},ticks:{color:'#3a3a3a',font:{family:'Space Mono',size:8}},max:100},y:{grid:{display:false},ticks:{color:'#3a3a3a',font:{family:'Space Mono',size:8}}}}}});
+
+// Table
+const sorted=[...tracks].sort((a,b)=>b.rp-a.rp);
+const tbody=document.getElementById('tBody');
+sorted.forEach(t=>{
+  const c=rc(t.rp); const pct=Math.min(t.rp*1.2,100);
+  const gc=t.rg!==null?rc(t.rg):'#333';
+  const gd=t.rg!==null?Math.min(t.rg*1.2,100):0;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><div class="tn">${t.n}</div><div class="ta">${t.a}</div></td>
+  <td><span class="gb ${t.g==='Afrobeats'?'afro':'latin'}">${t.g==='Afrobeats'?'Afro':'Latin'}</span></td>
+  <td style="font-family:'Space Mono',monospace;font-size:10px;color:#444">${(t.pp/1000000).toFixed(1)}M</td>
+  <td style="font-family:'Space Mono',monospace;font-size:10px;color:#444">${t.pm}</td>
+  <td><div class="rb"><div class="rbar"><div class="rfill" style="width:${pct}%;background:${c}"></div></div><div class="rpct" style="color:${c}">${t.rp.toFixed(1)}%</div></div></td>
+  <td><div class="rpct" style="color:${gc};font-family:'Space Mono',monospace;font-size:10px">${t.rg!==null?t.rg.toFixed(1)+'%':'—'}</div></td>
+  <td><div class="ct">${t.tc} <span class="cg">${t.td}%</span></div></td>
+  <td style="font-family:'Space Mono',monospace;font-size:10px;color:#3a3a3a">${t.ec}</td>
+  <td style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:${t.g==='Afrobeats'?'var(--afro)':'var(--latin)'}">${t.idi.toFixed(1)}</td>`;
+  tbody.appendChild(tr);
+});
+
+function sw(id,btn){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function doExport(){
+  const el=document.getElementById('tab-overview');
+  const btn=document.querySelector('.export-btn');
+  btn.textContent='Capturing…';
+  html2canvas(el,{backgroundColor:'#080808',scale:2,useCORS:true}).then(c=>{
+    const a=document.createElement('a');
+    a.download='hipstarr_overview_v4.png';
+    a.href=c.toDataURL('image/png');
+    a.click();
+    btn.textContent='⬇ Export Overview';
+  });
+}
+</script>
+</body>
+</html>
