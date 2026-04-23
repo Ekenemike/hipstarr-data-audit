@@ -1,5 +1,5 @@
 # hipstarr-data-audit
-A high-fidelity data visualization dashboard tracking the "Retention Tax" and Identity Density Index (IDI) for Global Afrobeats and Latin music assets (2021–2024).
+A high-fidelity data visualization dashboard tracking the "Retention Tax" and Identity Density Index (IDI) for Global Afrobeats and Latin music assets (2019–2024).
 # Hipstarr Music Research: Global Asset Retention Dashboard
 
 A specialized data visualization interface for analyzing the long-term "Real Estate" value of music assets. This dashboard tracks the divergence between viral peaks and sustainable residency across the Afrobeats and Latin music hubs.
@@ -24,4 +24,4 @@ This dashboard is built with vanilla HTML5, CSS3 (Syne & Space Mono typography),
 - **Logic:** Vanilla JavaScript for dynamic data rendering and "Identity Hub" calculations.
 
 ---
-*Developed for Hipstarr Music Research — Asset Audit 2021–2024.*
+*Developed for Hipstarr Music Research — Asset Audit 2019–2024.*
